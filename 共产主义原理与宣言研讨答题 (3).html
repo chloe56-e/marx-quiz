@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <title>原著研读 · 文本辨析</title>
+  <link rel="preconnect" href="https://miaoda.feishu.cn" />
+  <link href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F7F2E7;
+      --paper-deep: #EDE4D2;
+      --card: #FFFDF7;
+      --ink: #24211B;
+      --muted: #7C7262;
+      --line: #D8CCB6;
+      --indigo: #263F5B;
+      --indigo-soft: #E4EAF0;
+      --rust: #A95738;
+      --rust-soft: #F2E2D8;
+      --olive: #66734D;
+      --ok: #3F7650;
+      --bad: #A94435;
+      --shadow: 0 18px 42px rgba(65, 50, 28, 0.12);
+      --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, serif;
+      --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      color: var(--ink);
+      font-family: var(--sans);
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(169, 87, 56, 0.08), transparent 28rem),
+        radial-gradient(circle at 88% 18%, rgba(38, 63, 91, 0.09), transparent 30rem),
+        linear-gradient(rgba(105, 91, 68, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(105, 91, 68, 0.035) 1px, transparent 1px);
+      background-size: auto, auto, 28px 28px, 28px 28px;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.32;
+      background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.16) 0 1px, transparent 1px 5px);
+      mix-blend-mode: soft-light;
+    }
+    .shell {
+      width: min(920px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0 42px;
+      position: relative;
+      z-index: 1;
+    }
+    .masthead {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+    .kicker {
+      font-size: 12px;
+      letter-spacing: .18em;
+      color: var(--rust);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(30px, 5vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -.04em;
+      font-weight: 900;
+    }
+    .mast-meta {
+      text-align: right;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: nowrap;
+    }
+    .mast-meta strong { color: var(--indigo); font-size: 18px; font-family: var(--serif); }
+
+    .intro-strip {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 18px;
+      background: var(--indigo);
+      color: #F8F2E6;
+      padding: 20px 22px;
+      border-radius: 4px 22px 4px 4px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .intro-strip .stamp {
+      border: 1px solid rgba(248,242,230,.55);
+      border-radius: 50%;
+      width: 92px;
+      height: 92px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 15px;
+      line-height: 1.35;
+      transform: rotate(-7deg);
+    }
+    .intro-strip p { font-size: 15px; line-height: 1.85; }
+    .intro-strip .note { display: block; color: #D8CBB6; font-size: 13px; margin-top: 8px; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 4px 24px 4px 4px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .panel::after {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 7px;
+      background: linear-gradient(var(--rust), var(--indigo));
+    }
+    .gate { padding: 34px 36px 32px; }
+    .gate-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 30px; align-items: start; }
+    .section-no {
+      font-family: var(--serif);
+      color: var(--rust);
+      font-size: 13px;
+      letter-spacing: .16em;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .gate h2 {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+    .gate .lead { color: #514B40; line-height: 1.9; font-size: 15.5px; }
+    .index-card {
+      background: var(--paper-deep);
+      border: 1px dashed #BDAE94;
+      padding: 20px;
+      border-radius: 3px 16px 3px 3px;
+      transform: rotate(1.2deg);
+    }
+    .index-card h3 { font-family: var(--serif); font-size: 18px; margin-bottom: 14px; }
+    .index-list { list-style: none; display: grid; gap: 10px; font-size: 14px; color: #5B5347; }
+    .index-list li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: start; }
+    .index-list b { color: var(--rust); font-family: var(--serif); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    button { font-family: var(--sans); }
+    .primary, .secondary {
+      min-height: 50px;
+      padding: 0 24px;
+      border-radius: 3px 14px 3px 3px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .primary { border: 1px solid var(--indigo); background: var(--indigo); color: #FFF9ED; box-shadow: 0 10px 20px rgba(38,63,91,.22); }
+    .secondary { border: 1.5px solid var(--line); background: transparent; color: var(--ink); }
+    .primary:hover, .secondary:hover { transform: translateY(-2px); }
+    .primary:active, .secondary:active { transform: translateY(0); }
+
+    .quiz-head { padding: 24px 30px 18px; border-bottom: 1px solid var(--line); }
+    .progress-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 12px; }
+    .progress-label { font-size: 13px; color: var(--muted); letter-spacing: .08em; }
+    .progress-label strong { color: var(--indigo); font-family: var(--serif); font-size: 20px; }
+    .progress-fraction { font-family: var(--serif); font-size: 15px; color: var(--rust); font-weight: 700; }
+    .ticks { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; }
+    .tick { height: 7px; background: #E4DCCB; border-radius: 2px; transition: background .2s ease; }
+    .tick.done { background: var(--olive); }
+    .tick.current { background: var(--rust); box-shadow: 0 0 0 2px rgba(169,87,56,.15); }
+
+    .question-body { padding: 28px 32px 32px; }
+    .source-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .source-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid #CAD5E0;
+      padding: 6px 11px;
+      border-radius: 2px 10px 2px 2px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .source-tag::before { content: ""; width: 6px; height: 6px; background: var(--rust); border-radius: 50%; }
+    .q-text {
+      font-family: var(--serif);
+      font-size: clamp(20px, 2.5vw, 25px);
+      line-height: 1.75;
+      font-weight: 700;
+      margin-bottom: 24px;
+      max-width: 760px;
+    }
+    .options { display: grid; gap: 12px; }
+    .opt {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid var(--line);
+      background: #FFFEFA;
+      padding: 16px 17px;
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 14px;
+      align-items: start;
+      cursor: pointer;
+      color: var(--ink);
+      border-radius: 3px 14px 3px 3px;
+      transition: border-color .15s, background .15s, transform .15s;
+    }
+    .opt:hover { border-color: #B9A789; background: #FBF6EA; transform: translateX(3px); }
+    .opt:disabled { cursor: default; }
+    .opt .letter {
+      width: 32px; height: 32px;
+      display: grid; place-items: center;
+      border: 1.5px solid #C9BBA4;
+      color: var(--muted);
+      font-family: var(--serif);
+      font-weight: 900;
+      border-radius: 2px 9px 2px 2px;
+      background: var(--paper);
+    }
+    .opt .ot { font-size: 15.5px; line-height: 1.72; padding-top: 4px; }
+    .opt.picked { border-color: var(--indigo); background: var(--indigo-soft); box-shadow: inset 4px 0 0 var(--indigo); }
+    .opt.picked .letter { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .answer-hint {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .answer-hint::before { content: "○"; color: var(--rust); font-size: 16px; }
+
+    .result { padding: 32px 34px 36px; }
+    .result-hero {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: center;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+    }
+    .score-ring {
+      width: 126px; height: 126px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background:
+        conic-gradient(var(--indigo) calc(var(--pct) * 1%), #E5DCCB 0);
+      position: relative;
+    }
+    .score-ring::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      background: var(--card);
+    }
+    .score-ring strong { position: relative; font-family: var(--serif); font-size: 27px; }
+    .result-copy h2 { font-family: var(--serif); font-size: clamp(28px, 4vw, 40px); margin-bottom: 8px; }
+    .result-copy p { color: var(--muted); line-height: 1.75; }
+    .result-copy .rate { color: var(--rust); font-weight: 800; font-size: 18px; margin-top: 8px; }
+    .review-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 26px 0 14px; }
+    .review-title h3 { font-family: var(--serif); font-size: 22px; }
+    .review-title span { color: var(--muted); font-size: 13px; }
+    .review { display: grid; gap: 14px; }
+    .rev-item {
+      border: 1px solid var(--line);
+      background: #FFFEFA;
+      border-radius: 3px 16px 3px 3px;
+      padding: 18px 19px;
+      position: relative;
+    }
+    .rev-item.ok { border-left: 5px solid var(--ok); }
+    .rev-item.bad { border-left: 5px solid var(--bad); }
+    .rev-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 10px; font-size: 12.5px; color: var(--muted); }
+    .rev-status { font-weight: 800; padding: 4px 9px; border-radius: 2px 8px 2px 2px; }
+    .rev-status.ok { color: var(--ok); background: #E7F1E9; }
+    .rev-status.bad { color: var(--bad); background: #F6E4DF; }
+    .rev-q { font-family: var(--serif); font-size: 16.5px; line-height: 1.7; margin-bottom: 12px; }
+    .rev-meta { font-size: 14px; line-height: 1.85; color: #554E43; }
+    .rev-meta b { color: var(--ink); }
+    .rev-meta .correct { color: var(--ok); font-weight: 800; }
+    .rev-meta .wrong { color: var(--bad); font-weight: 800; }
+    .explain {
+      margin-top: 10px;
+      padding: 12px 13px;
+      background: var(--paper-deep);
+      border-radius: 2px 10px 2px 2px;
+      border-left: 3px solid var(--rust);
+    }
+    .explain b { color: var(--rust); }
+
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(31, 28, 22, .58);
+      backdrop-filter: blur(3px);
+      display: grid; place-items: center;
+      padding: 20px;
+      animation: fadeIn .22s ease;
+    }
+    .modal-mask.closing { animation: fadeOut .18s ease forwards; }
+    .modal {
+      width: min(480px, 100%);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 4px 24px 4px 4px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.28);
+      animation: rise .26s ease;
+    }
+    .modal .kicker { margin-bottom: 8px; }
+    .modal h2 { font-family: var(--serif); font-size: 27px; margin-bottom: 14px; }
+    .modal p { line-height: 1.85; color: #514B40; font-size: 15px; }
+    .modal .modal-tips { margin: 16px 0 22px; padding: 14px; background: var(--paper-deep); border-radius: 3px 12px 3px 3px; font-size: 13.5px; color: var(--muted); }
+    .modal .primary { width: 100%; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes rise { from { transform: translateY(18px); opacity: .5; } to { transform: translateY(0); opacity: 1; } }
+    .hidden { display: none !important; }
+
+    body.quiz-mode .masthead,
+    body.quiz-mode .intro-strip,
+    body.quiz-mode .mobile-summary { display: none; }
+    body.quiz-mode .shell { padding-top: 10px; }
+    body.quiz-mode .quiz { border-radius: 4px 18px 4px 4px; }
+
+    .mobile-summary, .mobile-scope, .mobile-rules { display: none; }
+    .mobile-summary {
+      background: var(--indigo);
+      color: #F8F2E6;
+      border-radius: 4px 18px 4px 4px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+    .mobile-summary b { color: #F1D8B8; font-weight: 700; }
+    .mobile-scope {
+      margin-top: 14px;
+      border: 1px dashed #BDAE94;
+      background: var(--paper-deep);
+      border-radius: 3px 14px 3px 3px;
+      padding: 0 14px;
+    }
+    .mobile-scope summary {
+      cursor: pointer;
+      padding: 13px 0;
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--indigo);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .mobile-scope summary::-webkit-details-marker { display: none; }
+    .mobile-scope summary::after { content: "展开"; color: var(--rust); font-family: var(--sans); font-size: 12px; font-weight: 700; }
+    .mobile-scope[open] summary::after { content: "收起"; }
+    .mobile-scope .index-list { padding-bottom: 14px; }
+    .mobile-rules {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      background: #FBF6EA;
+      border-radius: 3px 14px 3px 3px;
+      padding: 0 14px;
+    }
+    .mobile-rules summary {
+      cursor: pointer;
+      padding: 12px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--indigo);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mobile-rules summary::-webkit-details-marker { display: none; }
+    .mobile-rules summary::after { content: "查看"; color: var(--rust); font-size: 12px; }
+    .mobile-rules[open] summary::after { content: "收起"; }
+    .mobile-rules p { padding: 0 0 13px; font-size: 13px; line-height: 1.75; color: #554E43; }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 20px, 680px); padding-top: 16px; }
+      .masthead { grid-template-columns: 1fr; gap: 8px; padding-bottom: 12px; margin-bottom: 14px; }
+      .kicker { font-size: 10.5px; letter-spacing: .12em; margin-bottom: 7px; }
+      h1 { font-size: clamp(25px, 7.2vw, 34px); line-height: 1.16; letter-spacing: -.03em; }
+      .mast-meta { text-align: left; white-space: normal; font-size: 12px; line-height: 1.55; }
+      .mast-meta strong { font-size: 15px; }
+      .intro-strip, .gate-grid > .index-card { display: none; }
+      .mobile-summary, .mobile-scope, .mobile-rules { display: block; }
+      .gate { padding: 20px 18px 20px; }
+      .gate-grid { grid-template-columns: 1fr; gap: 0; }
+      .section-no { font-size: 11px; margin-bottom: 8px; }
+      .gate h2 { font-size: 23px; line-height: 1.3; margin-bottom: 10px; }
+      .gate .lead { font-size: 14px; line-height: 1.75; }
+      .actions { margin-top: 18px; gap: 10px; }
+      .primary, .secondary { min-height: 46px; padding: 0 18px; font-size: 15px; flex: 1 1 auto; }
+      .quiz-head { padding: 16px 16px 12px; }
+      .progress-row { margin-bottom: 10px; }
+      .progress-label { font-size: 12px; }
+      .progress-fraction { font-size: 14px; }
+      .ticks { gap: 4px; }
+      .tick { height: 6px; }
+      .question-body { padding: 18px 16px 22px; }
+      .source-line { margin-bottom: 12px; }
+      .source-tag { font-size: 12.5px; padding: 7px 10px; }
+      .q-text { font-size: 18px; line-height: 1.62; margin-bottom: 16px; }
+      .answer-hint { margin-top: 14px; font-size: 12px; line-height: 1.6; }
+      .result { padding: 24px 18px 28px; }
+      .result-hero { grid-template-columns: 1fr; justify-items: start; gap: 16px; padding-bottom: 20px; margin-bottom: 20px; }
+      .score-ring { width: 104px; height: 104px; }
+      .score-ring strong { font-size: 23px; }
+      .result-copy h2 { font-size: 27px; }
+      .options { gap: 10px; }
+      .opt { padding: 13px; grid-template-columns: 30px 1fr; gap: 10px; }
+      .opt .letter { width: 28px; height: 28px; }
+      .opt .ot { font-size: 14px; line-height: 1.65; }
+      .q-text { font-size: 19px; line-height: 1.65; margin-bottom: 18px; }
+      .review-title { display: block; }
+      .review-title span { display: block; margin-top: 4px; }
+      .modal { padding: 22px 20px; }
+      .modal h2 { font-size: 23px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div>
+        <div class="kicker">马恩原著研读 · 课堂文本辨析</div>
+        <h1>在原文中寻找<br />历史条件与立场边界</h1>
+      </div>
+      <div class="mast-meta">
+        <strong>12 题</strong><br />
+        四选一 · 交卷后统一解析
+      </div>
+    </header>
+
+    <section class="intro-strip">
+      <div class="stamp">文本<br />辨析<br />记录</div>
+      <div>
+        <p>题目依据《马克思恩格斯选集》2012 年第 3 版第 1 卷中的《共产主义原理》（P295–312）与《共产党宣言》第三、四章（P423–435）设置。</p>
+        <span class="note">作答时只记录你的选择，不显示对错；完成全部题目后，再统一呈现答案、原文依据与讲解。</span>
+      </div>
+    </section>
+
+    <div class="mobile-summary">
+      <b>文本依据：</b>《马克思恩格斯选集》2012 年第 3 版第 1 卷，《共产主义原理》P295–312、《共产党宣言》第三、四章 P423–435。
+    </div>
+
+    <!-- 开始页 -->
+    <section id="gate" class="panel gate">
+      <div class="gate-grid">
+        <div>
+          <div class="section-no">READING NOTES / 01</div>
+          <h2>先判断，再回到文本核验。</h2>
+          <p class="lead">题目重点辨析客观条件、过渡措施、社会形态与革命策略。作答时不显示对错，交卷后统一呈现答案、原文依据与讲解。</p>
+          <div class="actions">
+            <button class="primary" id="startBtn" type="button">进入文本辨析</button>
+            <button class="secondary" id="howBtn" type="button">作答说明</button>
+          </div>
+          <details class="mobile-scope">
+            <summary>本次辨析范围</summary>
+            <ul class="index-list">
+              <li><b>01</b><span>共产主义的定义、无产者来源与私有制废除条件</span></li>
+              <li><b>02</b><span>过渡措施、和平道路与废除私有制后的社会变化</span></li>
+              <li><b>03</b><span>封建的、小资产阶级的、“真正的”社会主义与空想社会主义</span></li>
+              <li><b>04</b><span>德国策略、共产党人的独立性与“全世界无产者联合起来”</span></li>
+            </ul>
+          </details>
+          <details class="mobile-rules">
+            <summary>作答规则</summary>
+            <p>每题选择后只记录答案，不立即显示对错；完成 12 题后统一查看正确选项、原文依据和解析。</p>
+          </details>
+        </div>
+        <aside class="index-card">
+          <h3>本次辨析范围</h3>
+          <ul class="index-list">
+            <li><b>01</b><span>共产主义的定义、无产者来源与私有制废除条件</span></li>
+            <li><b>02</b><span>过渡措施、和平道路与废除私有制后的社会变化</span></li>
+            <li><b>03</b><span>封建的、小资产阶级的、“真正的”社会主义与空想社会主义</span></li>
+            <li><b>04</b><span>德国策略、共产党人的独立性与“全世界无产者联合起来”</span></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 答题页 -->
+    <section id="quiz" class="panel hidden">
+      <div class="quiz-head">
+        <div class="progress-row">
+          <div class="progress-label">当前条目 <strong id="qNum">1</strong> / <span id="qTotal">12</span></div>
+          <div class="progress-fraction" id="qFraction">01 / 12</div>
+        </div>
+        <div class="ticks" id="ticks" aria-label="答题进度"></div>
+      </div>
+      <div class="question-body">
+        <div class="source-line">
+          <span class="source-tag" id="qSource"></span>
+        </div>
+        <h2 class="q-text" id="qText"></h2>
+        <div class="options" id="options"></div>
+        <div class="answer-hint">选择后自动进入下一题；本阶段不显示正确答案。</div>
+      </div>
+    </section>
+
+    <!-- 结果页 -->
+    <section id="done" class="panel result hidden">
+      <div class="result-hero">
+        <div class="score-ring" id="scoreRing" style="--pct:0">
+          <strong id="scoreBig">0/12</strong>
+        </div>
+        <div class="result-copy">
+          <div class="section-no">REVIEW / 文本回顾</div>
+          <h2>作答完成</h2>
+          <p>下面按题号呈现你的选择、正确选项与解析。建议结合原著页码回到具体段落，再讨论判断依据。</p>
+          <div class="rate" id="scoreSub">正确率 0%</div>
+          <div class="actions">
+            <button class="primary" id="restartBtn" type="button">重新作答</button>
+          </div>
+        </div>
+      </div>
+      <div class="review-title">
+        <h3>逐题回顾</h3>
+        <span>答案与解析仅在交卷后显示</span>
+      </div>
+      <div class="review" id="review"></div>
+    </section>
+  </main>
+
+  <!-- 说明弹窗 -->
+  <div id="introMask" class="modal-mask" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="modal">
+      <div class="kicker">BEFORE YOU START</div>
+      <h2 id="introTitle">作答规则</h2>
+      <p>页面共 12 道四选一题目，内容来自指定原著章节。请依据文本判断最贴合马恩本意的选项。</p>
+      <div class="modal-tips">答题过程中不显示对错、不显示解析；完成全部题目后，可统一查看每题答案、你的选择和讲解。页面不收集姓名或班级信息。</div>
+      <button class="primary" id="gotItBtn" type="button">知道了</button>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        source: "《共产主义原理》第 1 问 · P295",
+        text: "恩格斯在开篇提出：“共产主义是关于无产阶级解放的条件的学说。”对这句话理解最贴合原著本意的是？",
+        options: [
+          "共产主义核心是构建一套人人平等、互助友爱的道德理想，以此改造人心实现社会变革。",
+          "共产主义重点研究无产阶级获得解放所必需的客观现实前提，而非单纯道德蓝图。",
+          "共产主义主要是一套详尽分配方案，拿到方案就可以直接改造社会。",
+          "共产主义的任务仅仅是批判和否定一切旧的伦理观念。"
+        ],
+        answer: 1,
+        explain: "恩格斯将重心落在“条件”二字，强调生产力、阶级关系等客观现实基础；道德理想与分配方案是派生结果，并非理论出发点。"
+      },
+      {
+        source: "《共产主义原理》第 3–4 问",
+        text: "关于无产者的来源，恩格斯的判断是？",
+        options: [
+          "自古以来就存在的穷苦劳动人群。",
+          "大工业、工厂制度与机器生产造就的现代阶级。",
+          "破产的封建贵族转化而来。",
+          "小农民自然演变为无产者。"
+        ],
+        answer: 1,
+        explain: "无产者不是历来就有的穷人；机器、工厂制度、分工与社会两极分化共同制造出现代无产阶级，它是大工业的产物。"
+      },
+      {
+        source: "《共产主义原理》第 17 问 · P304",
+        text: "针对“能不能一下子就把私有制废除”这一问题，恩格斯的核心立场是？",
+        options: [
+          "无产阶级一旦夺取政权，就应当立刻、全盘废除全部私有制。",
+          "私有制永远无法真正被废除，只能依靠改良缓解社会矛盾。",
+          "只有生产力发展到相应水平才可以废除私有制，革命只能逐步改造现存社会。",
+          "只要充分发动群众意志，就可以不受生产力约束消灭私有制。"
+        ],
+        answer: 2,
+        explain: "生产力是废除私有制的硬性物质约束；书中十二项措施属于过渡性改造手段，不是共产主义最终制度，社会改造不能单凭主观意志完成。"
+      },
+      {
+        source: "《共产主义原理》第 16 问",
+        text: "谈到和平废除私有制时说“但愿如此，共产主义者当然是最不反对这种办法的人”，同时指出革命不能人为密谋制造。下列理解符合恩格斯思想的是？",
+        options: [
+          "寄希望于资产阶级主动让步，把和平道路视作唯一出路。",
+          "完全否定和平道路，认为暴力是实现变革的唯一手段。",
+          "变革目标恒定，斗争手段服从具体现实社会条件，不预先锁定某一种形式。",
+          "是否采取和平方式，完全取决于共产主义者主观的选择与策划。"
+        ],
+        answer: 2,
+        explain: "既不迷信和平改良，也不迷信暴力密谋；反对人为制造革命，即课程所概括的“目标不变，手段随现实条件变化”。"
+      },
+      {
+        source: "《共产主义原理》第 18 问",
+        text: "《原理》提出的累进税、高额遗产税、国家经营工厂、教育与生产劳动结合等措施，其定位是？",
+        options: [
+          "共产主义社会的最终定型制度。",
+          "废除私有制的过渡性改造手段，需随生产力发展逐步推进。",
+          "仅供同盟内部宣传的空想设想，不具备现实意义。",
+          "维护私有制秩序的改良措施。"
+        ],
+        answer: 1,
+        explain: "这些措施是向新社会过渡的手段，本身还不是共产主义最终形态；其推行程度受现实生产力与社会条件约束。"
+      },
+      {
+        source: "《共产主义原理》第 20 问",
+        text: "废除私有制之后，恩格斯指出将出现的结果不包括下列哪一项？",
+        options: [
+          "周期性经济危机趋于终止，生产过剩不再成为灾难。",
+          "旧式固定分工消失，人不再被终身束缚于某一职业。",
+          "阶级对立、城乡对立逐步消失。",
+          "立刻实现每个人财富完全均等，取消一切社会分工。"
+        ],
+        answer: 3,
+        explain: "马恩主张消灭的是旧式固定分工与阶级对立，而非一切社会分工；财富完全均等也不是废除私有制后立刻出现的结果。"
+      },
+      {
+        source: "《宣言》第三章 · 封建的社会主义",
+        text: "封建的社会主义为何被马恩归入“反动的社会主义”？",
+        options: [
+          "它主张推翻一切私有制，实现最彻底的平等。",
+          "它站在没落贵族立场抨击资产阶级，本质上维护封建旧秩序，历史方向是倒退的。",
+          "它主张工人阶级夺取政权并建立专政。",
+          "它科学分析了大工业的历史进步性。"
+        ],
+        answer: 1,
+        explain: "封建社会主义的批判来自被资产阶级击败的贵族，文字上抨击资本，实质是缅怀旧封建关系，逆历史潮流，故被归为反动社会主义。"
+      },
+      {
+        source: "《宣言》第三章 · 小资产阶级的社会主义",
+        text: "以西斯蒙第为代表的小资产阶级社会主义，其基本立场是？",
+        options: [
+          "看到资本主义矛盾，却希望退回到小生产、小私有者的旧状态中去。",
+          "推动大工业发展，主张无产阶级掌握现代生产力。",
+          "代表封建贵族利益，要求恢复等级制度。",
+          "已经科学揭示了资本主义的内在运动规律。"
+        ],
+        answer: 0,
+        explain: "小资产阶级社会主义揭示了生产竞争中的两极分化与矛盾，但试图把社会拉回到分散的小生产状态，无法承接大工业造成的历史条件。"
+      },
+      {
+        source: "《宣言》第三章 · “真正的”社会主义",
+        text: "“真正的”社会主义把法国革命文献移植到德国，其结局是？",
+        options: [
+          "发展为科学社会主义的直接理论来源。",
+          "变成抽象哲学思辨与温情幻想，后来成为专制政府对付工人运动的工具。",
+          "推动了德国工人阶级政党的建立。",
+          "成为反对封建专制的最激进思潮。"
+        ],
+        answer: 1,
+        explain: "“真正的”社会主义脱离法国文献的现实阶级斗争，把它改写成抽象哲学词句，最终沦为德意志专制政府镇压工人运动的帮闲工具。"
+      },
+      {
+        source: "《宣言》第三章 · 空想社会主义 · P430–433",
+        text: "关于圣西门、傅立叶、欧文为代表的空想社会主义，《宣言》的评价是？",
+        options: [
+          "完全反动，毫无历史价值，应予全盘否定。",
+          "诞生于阶级斗争尚不充分的时期，批判资本主义有启发意义，但看不到无产阶级的能动力量，后期沦为宗派。",
+          "已经科学揭示了历史发展规律，可直接指导工人运动。",
+          "站在没落贵族立场，力图恢复封建秩序。"
+        ],
+        answer: 1,
+        explain: "空想社会主义深刻批判现存社会、对工人思想有启发，但寄望和平示范、看不到无产阶级主体力量；随历史发展其信徒逐渐变成阻碍工人斗争的宗派。"
+      },
+      {
+        source: "《宣言》第四章 · P434",
+        text: "共产党人参与反封建专制的资产阶级革命，对此原著的核心立场是？",
+        options: [
+          "完全融入资产阶级政党，彻底放弃无产阶级独立诉求。",
+          "坚决拒绝参加反封建斗争，等待无产阶级单独发动革命。",
+          "联合开展反封建斗争，同时保持思想与组织独立，把资产阶级革命作为无产阶级革命的序幕。",
+          "利用资产阶级革命，上台后立刻跳过反封建任务直接实行共产主义。"
+        ],
+        answer: 2,
+        explain: "核心原则是“联合不等于同化，合作不等于放弃批判”；利用现有革命形势，但绝不消解无产阶级自身的阶级意识。"
+      },
+      {
+        source: "《原理》第 19 问 ·《宣言》第四章结语",
+        text: "“全世界无产者，联合起来！”这一口号的现实物质根基是？",
+        options: [
+          "各国工人拥有完全一致的民族文化、宗教信仰。",
+          "大工业建立世界市场，资本的压迫本身就具备跨国的全球性。",
+          "仅仅是道德感召的热血口号，没有现实经济基础。",
+          "各个国家的社会发展水平已经完全趋于等同。"
+        ],
+        answer: 1,
+        explain: "大工业开辟世界市场，资本压迫跨越国界，因此无产阶级解放也不能局限于单一民族国家；口号根植于大工业塑造的全球化现实。"
+      }
+    ];
+
+    const LETTERS = ["A", "B", "C", "D"];
+    const el = (id) => document.getElementById(id);
+    let index = 0;
+    let locked = false;
+    let history = [];
+
+    function showOnly(id) {
+      ["gate", "quiz", "done"].forEach((key) => {
+        el(key).classList.toggle("hidden", key !== id);
+      });
+      document.body.classList.toggle("quiz-mode", id === "quiz");
+      window.scrollTo(0, 0);
+      requestAnimationFrame(() => window.scrollTo(0, 0));
+    }
+
+    function renderTicks() {
+      const box = el("ticks");
+      box.innerHTML = "";
+      QUESTIONS.forEach((_, i) => {
+        const tick = document.createElement("i");
+        tick.className = "tick" + (i < index ? " done" : "") + (i === index ? " current" : "");
+        box.appendChild(tick);
+      });
+    }
+
+    function renderQ() {
+      const item = QUESTIONS[index];
+      el("qNum").textContent = String(index + 1);
+      el("qTotal").textContent = String(QUESTIONS.length);
+      el("qFraction").textContent = `${String(index + 1).padStart(2, "0")} / ${String(QUESTIONS.length).padStart(2, "0")}`;
+      el("qSource").textContent = item.source;
+      el("qText").textContent = item.text;
+      renderTicks();
+
+      const box = el("options");
+      box.innerHTML = "";
+      item.options.forEach((text, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.dataset.i = i;
+        btn.innerHTML = `<span class="letter">${LETTERS[i]}</span><span class="ot">${text}</span>`;
+        btn.addEventListener("click", () => handlePick(i));
+        box.appendChild(btn);
+      });
+    }
+
+    function handlePick(i) {
+      if (locked) return;
+      locked = true;
+      document.querySelectorAll(".opt").forEach((btn) => {
+        btn.disabled = true;
+        if (Number(btn.dataset.i) === i) btn.classList.add("picked");
+      });
+      history.push({ q: index, picked: i });
+      setTimeout(() => {
+        locked = false;
+        index += 1;
+        if (index >= QUESTIONS.length) {
+          renderDone();
+          showOnly("done");
+        } else {
+          renderQ();
+          showOnly("quiz");
+        }
+      }, 300);
+    }
+
+    function renderDone() {
+      const correct = history.filter((h) => h.picked === QUESTIONS[h.q].answer).length;
+      const total = QUESTIONS.length;
+      const pct = Math.round((correct / total) * 100);
+      el("scoreBig").textContent = `${correct}/${total}`;
+      el("scoreSub").textContent = `正确率 ${pct}%`;
+      el("scoreRing").style.setProperty("--pct", pct);
+
+      const box = el("review");
+      box.innerHTML = "";
+      history.forEach((h) => {
+        const item = QUESTIONS[h.q];
+        const ok = h.picked === item.answer;
+        const node = document.createElement("article");
+        node.className = "rev-item " + (ok ? "ok" : "bad");
+        node.innerHTML = `
+          <div class="rev-top">
+            <span>第 ${h.q + 1} 题 · ${item.source}</span>
+            <span class="rev-status ${ok ? "ok" : "bad"}">${ok ? "判断正确" : "需要辨析"}</span>
+          </div>
+          <div class="rev-q">${item.text}</div>
+          <div class="rev-meta">
+            你的选择：<b class="${ok ? "correct" : "wrong"}">${LETTERS[h.picked]}</b>
+            ｜正确答案：<b class="correct">${LETTERS[item.answer]}</b>
+          </div>
+          <div class="explain"><b>文本解析：</b>${item.explain}</div>
+        `;
+        box.appendChild(node);
+      });
+    }
+
+    function closeIntro() {
+      const mask = el("introMask");
+      if (mask.classList.contains("hidden")) return;
+      mask.classList.add("closing");
+      setTimeout(() => {
+        mask.classList.add("hidden");
+        mask.classList.remove("closing");
+      }, 180);
+    }
+
+    function openIntro() {
+      el("introMask").classList.remove("hidden", "closing");
+    }
+
+    function startQuiz() {
+      closeIntro();
+      index = 0;
+      history = [];
+      locked = false;
+      renderQ();
+      showOnly("quiz");
+    }
+
+    el("gotItBtn").addEventListener("click", closeIntro);
+    el("howBtn").addEventListener("click", openIntro);
+    el("introMask").addEventListener("click", (e) => {
+      if (e.target === el("introMask")) closeIntro();
+    });
+    el("startBtn").addEventListener("click", startQuiz);
+    el("restartBtn").addEventListener("click", startQuiz);
+  </script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
